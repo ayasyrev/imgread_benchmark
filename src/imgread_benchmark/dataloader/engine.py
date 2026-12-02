@@ -37,6 +37,17 @@ def thread_policy(reader):
 
 def worker_init(worker_id, *, reader, registrations):
     thread_policy(reader)
+    if directory := os.environ.get("IMGREAD_WORKER_ATTESTATION_DIR"):
+        from torch.utils.data import get_worker_info
+        from .readers.imgread import attest_worker
+
+        attest_worker(
+            worker_id,
+            get_worker_info().dataset.dataset,
+            reader,
+            directory,
+            os.environ["IMGREAD_EXPECTED_NATIVE_SHA256"],
+        )
     if registrations is not None:
         try:
             import psutil

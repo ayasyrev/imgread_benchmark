@@ -1,0 +1,96 @@
+{
+  "corpora": {
+    "native": {
+      "images": 3925,
+      "ordered_encoded_sha256": "302e1e9009d017aa56d2c2f9ccb64086603a79545403d3abff82b2f5d1504a8c",
+      "release_exact": 3925,
+      "fast_backend_exact": 3925,
+      "fast_unchanged": 0,
+      "ordered_default_rgb_hashes_sha256": "01893242b1ae6a078d9b128fd2ecb46d2c1a224d59642180e4dde0b447efddb0",
+      "ordered_fast_rgb_hashes_sha256": "806c0ec5e4bff55ee0b2586022d0b383349b091c9c1e22f045c04a32a54e62e7"
+    },
+    "256": {
+      "images": 2000,
+      "ordered_encoded_sha256": "d05d650f99047046c0cc2346983c62920a2365ae27495a08ed03ea2a130fa7b0",
+      "release_exact": 2000,
+      "fast_backend_exact": 2000,
+      "fast_unchanged": 0,
+      "ordered_default_rgb_hashes_sha256": "0d067ec7d51fc574885e254a7e50c46d9fb0210f23b1ed635bd33ab215eaf68f",
+      "ordered_fast_rgb_hashes_sha256": "6e859e1334e82eb5632bf78f16a74ddb385fc66a7d186262e5aac91826c4c194"
+    },
+    "mixed": {
+      "images": 2000,
+      "ordered_encoded_sha256": "d7ccd4c8a572176536016c9a83a5b8566229aa8d9b169229eebd9095b5d6e100",
+      "release_exact": 2000,
+      "fast_backend_exact": 2000,
+      "fast_unchanged": 0,
+      "ordered_default_rgb_hashes_sha256": "b3a21df28378cf9e2cc41080bc0c8c8de519e8706094173fce93c86438a1d816",
+      "ordered_fast_rgb_hashes_sha256": "b49250c68ab26d4380e707cd14363bdf1f96d28aa808aaf011e819caa8084354"
+    }
+  },
+  "oracle": {
+    "djpeg_sha256": "885674118c2970fa38d49f9864c28fc64b1eacc9896b3d6e31ea426c6a996333",
+    "cjpeg_sha256": "5f4c420de84c85787b7527e707263336dbe02f85078b6d1414f3eb5d8f6785ce",
+    "distinguishable": 5,
+    "lossless": {
+      "bits": 8,
+      "jpeg_sha256": "5eb4c02f8eff67a65b7bf07ae97292d21a2dee3d37dcfdbb0286f79d9b3a66d4",
+      "point_transform": 0,
+      "predictor": 1,
+      "rgb_sha256": "9dc9a38fa91fd3b5d412b34e9d00322cceaf983bb91fa21c280621bdb723e898"
+    },
+    "samples": [
+      {
+        "distinct": true,
+        "fallback_rgb_sha256": "a1ceecb05c3a17660dc59058f66c2a972174ea56b20c2d56f36be9fffea1b6bc",
+        "fast_rgb_sha256": "e1e22b8ba02727faece8d5fa57b5d7a5c74910e9777c490014ccdc4c3fe8df72",
+        "int_rgb_sha256": "5057307f31c096ec03e5f06d7ccb28c8192cf75e7562fbd1d1618fa6daff08d7",
+        "jpeg_sha256": "520cedc939b05ab9f76070088645a40d19cad3aebede4bf0f42a144b36eecaeb",
+        "mode": "RGB",
+        "progressive": false,
+        "quality": 90,
+        "subsampling": 2
+      },
+      {
+        "distinct": true,
+        "fast_rgb_sha256": "ee5261bb3234213d8bc74dfbc3f09cc3dfc8b6d8dc66215404cd5ca4bdd6066e",
+        "int_rgb_sha256": "1c3f53bb3d5d8df942319bf0c0123ebcd9b41f675d91db17d6513b671be75efe",
+        "jpeg_sha256": "9094230f35e2220ffd4dd0ec13682698313b45d55059af89e3a78deff9ef7c8c",
+        "mode": "RGB",
+        "progressive": false,
+        "quality": 98,
+        "subsampling": 1
+      },
+      {
+        "distinct": true,
+        "fast_rgb_sha256": "3aaa8646cfc6a15f4368d91e969da3170f22fee2ca43967410ef53a617c3cd33",
+        "int_rgb_sha256": "15da3c26f4031746593433feff474bdf302ec4a8720141348d38928d1c9502ea",
+        "jpeg_sha256": "c55a47daa5e51fc5bad87229f716f852e44ab97804e2dfb629fc83bdd78f5bf9",
+        "mode": "RGB",
+        "progressive": false,
+        "quality": 100,
+        "subsampling": 0
+      },
+      {
+        "distinct": true,
+        "fast_rgb_sha256": "510225ec31f360360ccdd39dcd1c70a7e365719de72c5166035a9f8c4eee10cb",
+        "int_rgb_sha256": "e6b47b7cf3e590f24512e7ff9fcd044f5c8906c4532e0650721f44491e353be6",
+        "jpeg_sha256": "bdfd0e54d11fd3a846a91dc6cb97f252cdafb62e60091b343a2f2dbd3376f7c9",
+        "mode": "RGB",
+        "progressive": true,
+        "quality": 98,
+        "subsampling": 2
+      },
+      {
+        "distinct": true,
+        "fast_rgb_sha256": "7f8386b9c07e79cae4a1a6e65ccc3207314587860f0b6582f59d0e13ff8c89d8",
+        "int_rgb_sha256": "7f11514a68c1e1d36a98eee46b913e77dbb47ed54bd440cff5009714bd7aa665",
+        "jpeg_sha256": "b3d9d2317c27086e51c0a9d9171a2f9843c15da988feabb393b0e0c9421bb985",
+        "mode": "L",
+        "progressive": false,
+        "quality": 98,
+        "subsampling": 0
+      }
+    ]
+  }
+}

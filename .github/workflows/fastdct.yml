@@ -1,0 +1,82 @@
+name: Loader fastdct
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rgb-and-dataloader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TURBOJPEG_SOURCE: vendor
+      TURBOJPEG_STATIC: '1'
+      TURBOJPEG_DYNAMIC: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out the measured imgread implementation
+        uses: actions/checkout@v4
+        with:
+          repository: ayasyrev/imgread
+          ref: e4005d4291fcba2781922c9a2a6337b52cb5778e
+          path: .ci-imgread
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Prepare CPU benchmark dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y cmake nasm
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e . pytest
+          uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cpu torch==2.10.0 torchvision==0.25.0
+      - name: Build candidate and obtain the published 0.3.0 control wheel
+        run: |
+          uvx --from 'maturin>=1.11,<1.12' maturin build --release --locked \
+            --manifest-path .ci-imgread/Cargo.toml -i "$GITHUB_WORKSPACE/.venv/bin/python" --out "$RUNNER_TEMP/candidate"
+          uv run --no-project --python .venv/bin/python --with pip python -m pip download \
+            --no-deps --only-binary=:all: imgread==0.3.0 -d "$RUNNER_TEMP/control"
+          candidate=("$RUNNER_TEMP"/candidate/*.whl)
+          control=("$RUNNER_TEMP"/control/*.whl)
+          djpeg=$(find .ci-imgread/target/release/build -type f -name djpeg-static -print -quit)
+          test -x "$djpeg"
+          {
+            echo "CONTROL_WHEEL=${control[0]}"
+            echo "CANDIDATE_WHEEL=${candidate[0]}"
+            echo "DJPEG=$GITHUB_WORKSPACE/$djpeg"
+            echo "RUN_DIR=$RUNNER_TEMP/fastdct"
+            echo "MANIFEST=$RUNNER_TEMP/manifest.json"
+            echo "FIXTURE_MANIFEST=$RUNNER_TEMP/manifest.json"
+            echo "DEPENDENCY_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python"
+            echo "PYTHONPATH=$GITHUB_WORKSPACE/src"
+          } >> "$GITHUB_ENV"
+      - name: Prepare separate wheel environments and JPEG manifest
+        run: |
+          uv run --no-project --python "$DEPENDENCY_PYTHON" python scripts/loader_fastdct_results.py manifest tests/test_imgs > "$MANIFEST"
+          bash scripts/loader-fastdct-run.sh prepare
+      - name: Verify both RGB modes, djpeg and DataLoader workers
+        timeout-minutes: 10
+        run: |
+          sudo systemctl start "user@$(id -u).service"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+          unit="fastdct-tests-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          trap 'systemctl --user stop "$unit.scope" 2>/dev/null || true' EXIT
+          status=0
+          systemd-run --user --scope --collect --unit="$unit" --expand-environment=no \
+            -p RuntimeMaxSec=6m -p TimeoutStopSec=10s -p KillMode=control-group -p SendSIGKILL=yes \
+            bash .github/verify-fastdct.sh || status=$?
+          state=$(systemctl --user show "$unit.scope" -p ActiveState --value 2>/dev/null || true)
+          if [[ $state != inactive && -n $state ]]; then
+            systemctl --user stop "$unit.scope"
+            exit 1
+          fi
+          [[ $status == 0 ]] || exit "$status"
+          bash scripts/loader-fastdct-run.sh smoke

@@ -7,7 +7,7 @@ import subprocess
 import sys
 from dataclasses import asdict
 
-from ..models import READER_IDS, ReaderInfo, validate_storage
+from ..models import FASTDCT_READERS, READER_IDS, ReaderInfo, validate_storage
 
 _DESCRIPTIONS = (
     "Pillow convert RGB → ndarray",
@@ -16,11 +16,21 @@ _DESCRIPTIONS = (
     "OpenCV BGR + cvtColor → ndarray",
     "imgread RGB → ndarray (files or encoded bytes)",
     "Persistent imgread.Loader RGB → ndarray (files or encoded bytes)",
+    *(
+        "TurboJPEG RGB with default Loader arguments"
+        if value is None
+        else f"TurboJPEG RGB with fastdct={value}"
+        for value in FASTDCT_READERS.values()
+    ),
 )
 
 
 def get_reader(reader_id, storage="files"):
     validate_storage(reader_id, storage)
+    if reader_id in FASTDCT_READERS:
+        from .imgread import fastdct_reader
+
+        return fastdct_reader(storage, FASTDCT_READERS[reader_id])
     paths = {
         "pil-rgb": ("pillow", "read"),
         "torchvision-rgb": ("torchvision", "read"),
@@ -42,11 +52,15 @@ def check_runtime(reader_id, storage="files"):
     import torch
     import torchvision
 
-    if (
-        torch.__version__.split("+")[0] != "2.10.0"
-        or torchvision.__version__.split("+")[0] != "0.25.0"
-    ):
-        raise ValueError("dataloader requires torch==2.10.0 and torchvision==0.25.0")
+    versions = (torch.__version__.split("+")[0], torchvision.__version__.split("+")[0])
+    supported = {("2.10.0", "0.25.0")}
+    if reader_id in FASTDCT_READERS:
+        supported.add(("2.14.1", "0.29.1"))
+    if versions not in supported:
+        pairs = " or ".join(
+            f"torch=={t} and torchvision=={v}" for t, v in sorted(supported)
+        )
+        raise ValueError(f"dataloader requires {pairs}")
     if reader_id.startswith("cv2"):
         import cv2
 
@@ -69,7 +83,7 @@ def check_runtime(reader_id, storage="files"):
 
         required = (
             ("Loader",)
-            if reader_id == "imgread-loader-rgb"
+            if reader_id == "imgread-loader-rgb" or reader_id in FASTDCT_READERS
             else ("load_numpy", "load_numpy_from_bytes")
         )
         for name in required:
