@@ -235,6 +235,11 @@ uv run --extra dataloader --extra imgread imgread_benchmark dataloader --list-re
 uv run --extra dataloader --extra imgread imgread_benchmark dataloader /path/to/images --reader imgread-loader-rgb --storage memory --num-workers 2 --persistent-workers --epochs 3 --output /tmp/imgread-loader-memory
 ```
 
+The fastdct readers compare explicit TurboJPEG decoding with the Loader default,
+`fastdct=False`, and `fastdct=True`. See the [RGB acceptance checks](reports/2026-12-01-loader-fastdct-rgb.md)
+and the [paired DataLoader measurements and reproduction instructions](reports/2026-12-01-loader-fastdct.md).
+
+
 Both the `imgread` and `img_libs` extras install `imgread>=0.2.1` and register
 it with the ordinary file and decode-only benchmarks (`-l imgread`).
 The persistent reader checks for the required Loader API before starting a run.

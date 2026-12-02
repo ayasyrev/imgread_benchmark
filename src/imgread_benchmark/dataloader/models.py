@@ -9,6 +9,11 @@ from dataclasses import asdict, dataclass, field
 from statistics import median
 from typing import Any
 
+FASTDCT_READERS = {
+    "imgread-turbo-default": None,
+    "imgread-turbo-fastdct-off": False,
+    "imgread-turbo-fastdct-on": True,
+}
 READER_IDS = (
     "pil-rgb",
     "torchvision-rgb",
@@ -16,6 +21,7 @@ READER_IDS = (
     "cv2-bgr-cvtcolor",
     "imgread-rgb",
     "imgread-loader-rgb",
+    *FASTDCT_READERS,
 )
 STORAGE_MODES = ("files", "memory")
 
